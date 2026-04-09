@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Admin Dashboard</h2>
+    <button onclick="logout()">Logout</button>
+
+    <h3>Create User</h3>
+    <input type="text" id="name" placeholder="Name">
+    <input type="email" id="admin_email" placeholder="Email">
+    <input type="password" id="admin_password" placeholder="Password">
+    <select id="role">
+        <option value="STUDENT">Student</option>
+        <option value="TEACHER">Teacher</option>
+        <option value="ADMIN">Admin</option>
+    </select>
+    <button onclick="createUser()">Create User</button>
+
+    <h3>Create Subject</h3>
+    <input type="text" id="subject_name" placeholder="Subject Name">
+    <button onclick="createSubject()">Create Subject</button>
+
+    <h3>Create Exam</h3>
+    <input type="number" id="subject_id" placeholder="Subject ID">
+    <input type="date" id="exam_date">
+    <button onclick="createExam()">Create Exam</button>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

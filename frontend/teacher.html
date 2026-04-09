@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Teacher Dashboard</h2>
+    <button onclick="logout()">Logout</button>
+
+    <h3>Add Marks</h3>
+    <input type="number" id="student_id" placeholder="Student ID">
+    <input type="number" id="exam_id" placeholder="Exam ID">
+    <input type="number" id="marks" placeholder="Marks">
+    <button onclick="addMarks()">Add Marks</button>
+
+    <h3>Mark Attendance</h3>
+    <input type="number" id="att_student_id" placeholder="Student ID">
+    <input type="date" id="date">
+    <select id="status">
+        <option value="Present">Present</option>
+        <option value="Absent">Absent</option>
+    </select>
+    <button onclick="markAttendance()">Mark Attendance</button>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

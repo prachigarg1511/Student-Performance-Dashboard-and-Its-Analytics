@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>University Smart Portal - Full System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+/* ===============================
+   GLASSMORPHISM DARK UI
+================================= */
+
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+overflow:hidden;
+}
+
+.container{
+display:flex;
+height:100vh;
+}
+
+.sidebar{
+width:260px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(15px);
+padding:20px;
+display:flex;
+flex-direction:column;
+box-shadow:5px 0 20px rgba(0,0,0,0.4);
+transition:0.3s;
+}
+
+.sidebar h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+.sidebar button{
+margin:5px 0;
+padding:10px;
+background:rgba(255,255,255,0.1);
+border:none;
+color:white;
+border-radius:8px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.sidebar button:hover{
+background:#00c6ff;
+transform:translateX(5px);
+}
+
+.main{
+flex:1;
+padding:20px;
+overflow-y:auto;
+}
+
+.section{
+display:none;
+opacity:0;
+transform:translateY(15px);
+transition:0.4s;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(20px);
+padding:20px;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.4);
+margin-bottom:20px;
+}
+
+.section.active{
+display:block;
+opacity:1;
+transform:translateY(0);
+}
+
+.card{
+background:rgba(255,255,255,0.1);
+padding:20px;
+border-radius:12px;
+margin:10px 0;
+box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+input,select{
+padding:8px;
+margin:5px;
+border-radius:6px;
+border:none;
+}
+
+button.primary{
+background:#00c6ff;
+border:none;
+color:white;
+padding:8px 15px;
+border-radius:6px;
+cursor:pointer;
+}
+
+button.danger{
+background:#ff4b5c;
+border:none;
+color:white;
+padding:6px 12px;
+border-radius:6px;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+padding:8px;
+border-bottom:1px solid rgba(255,255,255,0.2);
+text-align:center;
+}
+
+#loginPage{
+text-align:center;
+margin-top:150px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+<h1>University Smart Portal</h1>
+<select id="role">
+<option value="admin">Admin</option>
+<option value="teacher">Teacher</option>
+<option value="student">Student</option>
+</select>
+<input id="username" placeholder="Enter Name">
+<button onclick="login()" class="primary">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="container" id="dashboard" style="display:none;">
+
+<div class="sidebar">
+<h2>Smart Portal</h2>
+
+<button onclick="show('home')">Dashboard</button>
+<button onclick="show('students')">Students</button>
+<button onclick="show('marks')">Marks</button>
+<button onclick="show('attendance')">Attendance</button>
+<button onclick="show('classes')">Classes</button>
+<button onclick="show('exams')">Exams</button>
+<button onclick="show('econtent')">E-Content</button>
+<button onclick="show('report')">Report Card</button>
+<button onclick="logout()">Logout</button>
+
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="home" class="section active">
+<h2>Overview</h2>
+<div id="adminCards"></div>
+</div>
+
+<!-- STUDENTS -->
+<div id="students" class="section">
+<h2>Students</h2>
+<input id="studentName" placeholder="Student Name">
+<button onclick="addStudent()" class="primary">Add Student</button>
+<table id="studentTable"></table>
+</div>
+
+<!-- MARKS -->
+<div id="marks" class="section">
+<h2>Marks</h2>
+<select id="markStudent"></select>
+<input id="markSubject" placeholder="Subject">
+<input id="markScore" type="number" placeholder="Score">
+<button onclick="addMark()" class="primary">Add</button>
+<input id="searchBox" placeholder="Search..." onkeyup="filterMarks()">
+<table id="marksTable"></table>
+</div>
+
+<!-- ATTENDANCE -->
+<div id="attendance" class="section">
+<h2>Attendance</h2>
+<select id="attendanceStudent"></select>
+<input id="attendanceValue" type="number" placeholder="Attendance %">
+<button onclick="addAttendance()" class="primary">Save</button>
+<canvas id="attendanceChart" width="400" height="200"></canvas>
+</div>
+
+<!-- CLASSES -->
+<div id="classes" class="section">
+<h2>Classes</h2>
+<input id="className" placeholder="Class Name">
+<button onclick="addClass()" class="primary">Add</button>
+<table id="classTable"></table>
+</div>
+
+<!-- EXAMS -->
+<div id="exams" class="section">
+<h2>Exams</h2>
+<input id="examName" placeholder="Exam Name">
+<button onclick="addExam()" class="primary">Add</button>
+<table id="examTable"></table>
+</div>
+
+<!-- ECONTENT -->
+<div id="econtent" class="section">
+<h2>Study Materials</h2>
+<input type="file" id="contentFile">
+<input id="contentTitle" placeholder="Title">
+<button onclick="uploadContent()" class="primary">Upload</button>
+<table id="contentTable"></table>
+</div>
+
+<!-- REPORT -->
+<div id="report" class="section">
+<h2>Report Card</h2>
+<button onclick="generateReport()" class="primary">Generate</button>
+<button onclick="window.print()" class="primary">Download PDF</button>
+<div id="reportResult"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+
+/* ===============================
+   DATABASE (LOCAL STORAGE)
+================================= */
+
+function db(){
+return JSON.parse(localStorage.getItem("portalDB")) || {
+students:["Prachi"],
+marks:[],
+attendance:{},
+classes:[],
+exams:[],
+content:[]
+};
+}
+
+function save(data){
+localStorage.setItem("portalDB",JSON.stringify(data));
+}
+
+/* ===============================
+   LOGIN SYSTEM
+================================= */
+
+function login(){
+localStorage.setItem("user",username.value);
+localStorage.setItem("role",role.value);
+loginPage.style.display="none";
+dashboard.style.display="flex";
+applyRole();
+renderAll();
+}
+
+function logout(){
+localStorage.clear();
+location.reload();
+}
+
+/* ===============================
+   ROLE CONTROL
+================================= */
+
+function applyRole(){
+let r=localStorage.getItem("role");
+if(r==="student"){
+document.getElementById("students").style.display="none";
+}
+}
+
+/* ===============================
+   NAVIGATION
+================================= */
+
+function show(id){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+/* ===============================
+   STUDENT MANAGEMENT
+================================= */
+
+function addStudent(){
+let data=db();
+data.students.push(studentName.value);
+save(data);
+studentName.value="";
+renderStudents();
+updateDropdowns();
+}
+
+function renderStudents(){
+let data=db();
+studentTable.innerHTML="<tr><th>Name</th><th>Action</th></tr>";
+data.students.forEach((s,i)=>{
+studentTable.innerHTML+=`
+<tr>
+<td>${s}</td>
+<td><button onclick="deleteStudent(${i})" class="danger">Delete</button></td>
+</tr>`;
+});
+}
+
+function deleteStudent(i){
+let data=db();
+data.students.splice(i,1);
+save(data);
+renderStudents();
+updateDropdowns();
+}
+
+/* ===============================
+   MARKS MANAGEMENT
+================================= */
+
+function calculateGrade(s){
+if(s>=90)return "A+";
+if(s>=80)return "A";
+if(s>=70)return "B";
+if(s>=60)return "C";
+return "F";
+}
+
+function addMark(){
+let data=db();
+data.marks.push({
+student:markStudent.value,
+subject:markSubject.value,
+score:Number(markScore.value)
+});
+save(data);
+renderMarks();
+}
+
+function renderMarks(){
+let data=db();
+let role=localStorage.getItem("role");
+let user=localStorage.getItem("user");
+
+marksTable.innerHTML="<tr><th>Student</th><th>Subject</th><th>Score</th><th>Grade</th><th>Action</th></tr>";
+
+data.marks.forEach((m,i)=>{
+if(role==="student" && m.student!==user)return;
+
+marksTable.innerHTML+=`
+<tr>
+<td>${m.student}</td>
+<td>${m.subject}</td>
+<td>${m.score}</td>
+<td>${calculateGrade(m.score)}</td>
+<td><button onclick="deleteMark(${i})" class="danger">Delete</button></td>
+</tr>`;
+});
+}
+
+function deleteMark(i){
+let data=db();
+data.marks.splice(i,1);
+save(data);
+renderMarks();
+}
+
+function filterMarks(){
+let val=searchBox.value.toLowerCase();
+document.querySelectorAll("#marksTable tr").forEach((row,i)=>{
+if(i===0)return;
+row.style.display=row.innerText.toLowerCase().includes(val)?"":"none";
+});
+}
+
+/* ===============================
+   ATTENDANCE
+================================= */
+
+function addAttendance(){
+let data=db();
+data.attendance[attendanceStudent.value]=Number(attendanceValue.value);
+save(data);
+renderAttendance();
+}
+
+function renderAttendance(){
+let user=localStorage.getItem("user");
+let data=db();
+let percent=data.attendance[user]||0;
+let ctx=attendanceChart.getContext("2d");
+ctx.clearRect(0,0,400,200);
+ctx.fillStyle="#00c6ff";
+ctx.fillRect(50,200-percent*2,100,percent*2);
+ctx.fillStyle="white";
+ctx.fillText(percent+"%",80,190-percent*2);
+}
+
+/* ===============================
+   CLASSES & EXAMS
+================================= */
+
+function addClass(){
+let data=db();
+data.classes.push(className.value);
+save(data);
+renderClasses();
+}
+
+function renderClasses(){
+let data=db();
+classTable.innerHTML="<tr><th>Class</th></tr>";
+data.classes.forEach(c=>{
+classTable.innerHTML+=`<tr><td>${c}</td></tr>`;
+});
+}
+
+function addExam(){
+let data=db();
+data.exams.push(examName.value);
+save(data);
+renderExams();
+}
+
+function renderExams(){
+let data=db();
+examTable.innerHTML="<tr><th>Exam</th></tr>";
+data.exams.forEach(e=>{
+examTable.innerHTML+=`<tr><td>${e}</td></tr>`;
+});
+}
+
+/* ===============================
+   E-CONTENT
+================================= */
+
+function uploadContent(){
+let file=contentFile.files[0];
+let reader=new FileReader();
+reader.onload=function(e){
+let data=db();
+data.content.push({
+title:contentTitle.value,
+name:file.name,
+data:e.target.result
+});
+save(data);
+renderContent();
+};
+reader.readAsDataURL(file);
+}
+
+function renderContent(){
+let data=db();
+contentTable.innerHTML="<tr><th>Title</th><th>File</th><th>Action</th></tr>";
+data.content.forEach((c,i)=>{
+contentTable.innerHTML+=`
+<tr>
+<td>${c.title}</td>
+<td>${c.name}</td>
+<td>
+<button onclick="viewContent(${i})" class="primary">View</button>
+</td>
+</tr>`;
+});
+}
+
+function viewContent(i){
+let data=db();
+let file=data.content[i];
+let win=window.open();
+win.document.write(`<iframe src="${file.data}" width="100%" height="100%"></iframe>`);
+}
+
+/* ===============================
+   REPORT CARD
+================================= */
+
+function generateReport(){
+let user=localStorage.getItem("user");
+let data=db();
+let marks=data.marks.filter(m=>m.student===user);
+let total=0;
+let html="<table><tr><th>Subject</th><th>Score</th><th>Grade</th></tr>";
+marks.forEach(m=>{
+total+=m.score;
+html+=`<tr><td>${m.subject}</td><td>${m.score}</td><td>${calculateGrade(m.score)}</td></tr>`;
+});
+let gpa=(total/marks.length/25).toFixed(2);
+html+="</table><h3>GPA: "+gpa+"</h3>";
+reportResult.innerHTML=html;
+}
+
+/* ===============================
+   ADMIN DASHBOARD
+================================= */
+
+function renderAdmin(){
+let data=db();
+if(localStorage.getItem("role")==="admin"){
+adminCards.innerHTML=`
+<div class="card">Total Students: ${data.students.length}</div>
+<div class="card">Total Marks: ${data.marks.length}</div>
+<div class="card">Total Classes: ${data.classes.length}</div>
+<div class="card">Total Exams: ${data.exams.length}</div>
+<div class="card">Materials: ${data.content.length}</div>
+`;
+}
+}
+
+/* ===============================
+   DROPDOWN UPDATE
+================================= */
+
+function updateDropdowns(){
+let data=db();
+markStudent.innerHTML="";
+attendanceStudent.innerHTML="";
+data.students.forEach(s=>{
+markStudent.innerHTML+=`<option>${s}</option>`;
+attendanceStudent.innerHTML+=`<option>${s}</option>`;
+});
+}
+
+/* ===============================
+   INITIAL RENDER
+================================= */
+
+function renderAll(){
+renderStudents();
+renderMarks();
+renderAttendance();
+renderClasses();
+renderExams();
+renderContent();
+renderAdmin();
+updateDropdowns();
+}
+
+</script>
+</body>
+</html>

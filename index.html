@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Advanced Student Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+/* ================= GLOBAL ================= */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+transition:0.3s;
+}
+
+body{
+background:#0f172a;
+color:white;
+overflow-x:hidden;
+}
+
+/* ================= LOGIN ================= */
+
+#loginPage{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#0f172a,#1e293b);
+}
+
+.login-card{
+background:#1e293b;
+padding:40px;
+width:400px;
+border-radius:12px;
+box-shadow:0 0 25px rgba(0,0,0,0.6);
+animation:fadeIn 1s ease;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(20px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+.login-card h2{
+text-align:center;
+color:#38bdf8;
+margin-bottom:20px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:6px;
+border:none;
+background:#334155;
+color:white;
+}
+
+button{
+padding:10px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+.primary-btn{
+background:#38bdf8;
+color:#0f172a;
+font-weight:bold;
+width:100%;
+}
+
+.primary-btn:hover{
+background:#0ea5e9;
+}
+
+/* ================= DASHBOARD ================= */
+
+#dashboard{
+display:none;
+}
+
+.sidebar{
+position:fixed;
+left:0;
+top:0;
+width:250px;
+height:100%;
+background:#1e293b;
+padding:20px;
+overflow-y:auto;
+}
+
+.sidebar h3{
+color:#38bdf8;
+margin-bottom:20px;
+text-align:center;
+}
+
+.sidebar button{
+width:100%;
+margin:6px 0;
+background:#334155;
+color:white;
+text-align:left;
+}
+
+.sidebar button:hover{
+background:#475569;
+}
+
+.main{
+margin-left:250px;
+padding:20px;
+min-height:100vh;
+animation:fadeIn 0.5s ease;
+}
+
+.card-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+margin-bottom:20px;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.5);
+}
+
+.card h4{
+color:#38bdf8;
+margin-bottom:10px;
+}
+
+/* ================= TABLE ================= */
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid #334155;
+}
+
+th{
+color:#38bdf8;
+}
+
+/* ================= MODAL ================= */
+
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+justify-content:center;
+align-items:center;
+}
+
+.modal-content{
+background:#1e293b;
+padding:20px;
+width:400px;
+border-radius:10px;
+}
+
+/* ================= PROFILE ================= */
+
+.profile-card{
+background:#1e293b;
+padding:20px;
+border-radius:10px;
+max-width:400px;
+}
+
+/* ================= HIDE SECTIONS ================= */
+
+.section{
+display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= LOGIN ================= -->
+
+<div id="loginPage">
+<div class="login-card">
+<h2>Student Portal Login</h2>
+<input type="text" id="loginName" placeholder="Enter Name">
+<select id="loginRole">
+<option value="admin">Admin</option>
+<option value="teacher">Teacher</option>
+<option value="student">Student</option>
+</select>
+<button class="primary-btn" onclick="login()">Login</button>
+</div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+
+<div id="dashboard">
+
+<div class="sidebar">
+<h3>Portal</h3>
+
+<button onclick="showSection('overview')">Overview</button>
+<button onclick="showSection('marks')">Marks</button>
+<button onclick="showSection('attendance')">Attendance</button>
+<button onclick="showSection('events')">Events</button>
+<button onclick="showSection('content')">E-Content</button>
+<button onclick="showSection('classes')">Classes</button>
+<button onclick="showSection('exams')">Exams</button>
+<button onclick="showSection('analytics')">Analytics</button>
+<button onclick="showSection('profile')">Profile</button>
+<button onclick="logout()" style="background:#ef4444;">Logout</button>
+
+</div>
+
+<div class="main">
+
+<!-- OVERVIEW -->
+<div id="overview" class="section">
+<h2>Dashboard Overview</h2>
+
+<div class="card-grid">
+<div class="card"><h4>Total Students</h4><p id="totalStudents">0</p></div>
+<div class="card"><h4>Total Marks Entries</h4><p id="totalMarks">0</p></div>
+<div class="card"><h4>Attendance %</h4><p id="attendancePercent">0%</p></div>
+</div>
+
+<canvas id="adminChart"></canvas>
+
+</div>
+
+<!-- MARKS -->
+<div id="marks" class="section">
+<h2>Marks</h2>
+<button id="addMarksBtn" onclick="openModal('marksModal')">Add Marks</button>
+<table id="marksTable"></table>
+</div>
+
+<!-- ATTENDANCE -->
+<div id="attendance" class="section">
+<h2>Attendance</h2>
+<button id="addAttendanceBtn" onclick="openModal('attendanceModal')">Mark Attendance</button>
+<table id="attendanceTable"></table>
+<canvas id="attendanceChart"></canvas>
+</div>
+
+<!-- EVENTS -->
+<div id="events" class="section">
+<h2>Upcoming Events</h2>
+<button id="addEventBtn" onclick="openModal('eventModal')">Add Event</button>
+<table id="eventsTable"></table>
+</div>
+
+<!-- CONTENT -->
+<div id="content" class="section">
+<h2>E-Content</h2>
+<button id="addContentBtn" onclick="openModal('contentModal')">Add Content</button>
+<table id="contentTable"></table>
+</div>
+
+<!-- CLASSES -->
+<div id="classes" class="section">
+<h2>Classes</h2>
+<button onclick="openModal('classModal')" id="addClassBtn">Add Class</button>
+<table id="classTable"></table>
+</div>
+
+<!-- EXAMS -->
+<div id="exams" class="section">
+<h2>Exams</h2>
+<button onclick="openModal('examModal')" id="addExamBtn">Add Exam</button>
+<table id="examTable"></table>
+</div>
+
+<!-- ANALYTICS -->
+<div id="analytics" class="section">
+<h2>Class Performance</h2>
+<canvas id="teacherChart"></canvas>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="section">
+<h2>Profile</h2>
+<div class="profile-card">
+<p><strong>Name:</strong> <span id="profileName"></span></p>
+<p><strong>Role:</strong> <span id="profileRole"></span></p>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- ================= MODALS ================= -->
+
+<div class="modal" id="marksModal">
+<div class="modal-content">
+<h3>Add Marks</h3>
+<input id="markStudent" placeholder="Student Name">
+<input id="markSubject" placeholder="Subject">
+<input id="markScore" type="number" placeholder="Score">
+<button class="primary-btn" onclick="addMarks()">Save</button>
+</div>
+</div>
+
+<div class="modal" id="attendanceModal">
+<div class="modal-content">
+<h3>Mark Attendance</h3>
+<input id="attendanceStudent" placeholder="Student Name">
+<select id="attendanceStatus">
+<option value="Present">Present</option>
+<option value="Absent">Absent</option>
+</select>
+<button class="primary-btn" onclick="addAttendance()">Save</button>
+</div>
+</div>
+
+<div class="modal" id="eventModal">
+<div class="modal-content">
+<h3>Add Event</h3>
+<input id="eventTitle" placeholder="Event Title">
+<input id="eventDate" type="date">
+<button class="primary-btn" onclick="addEvent()">Save</button>
+</div>
+</div>
+
+<div class="modal" id="contentModal">
+<div class="modal-content">
+<h3>Add E-Content</h3>
+<input id="contentTitle" placeholder="Title">
+<input id="contentLink" placeholder="Link">
+<button class="primary-btn" onclick="addContent()">Save</button>
+</div>
+</div>
+
+<div class="modal" id="classModal">
+<div class="modal-content">
+<h3>Add Class</h3>
+<input id="className">
+<button class="primary-btn" onclick="addClass()">Save</button>
+</div>
+</div>
+
+<div class="modal" id="examModal">
+<div class="modal-content">
+<h3>Add Exam</h3>
+<input id="examName">
+<button class="primary-btn" onclick="addExam()">Save</button>
+</div>
+</div>
+
+<script>
+
+/* ================= DATABASE ================= */
+
+if(!localStorage.getItem("portalDB")){
+localStorage.setItem("portalDB",JSON.stringify({
+students:["Prachi","Rahul","Aman"],
+marks:[],
+attendance:[],
+events:[],
+content:[],
+classes:[],
+exams:[]
+}));
+}
+
+function db(){ return JSON.parse(localStorage.getItem("portalDB")); }
+function save(data){ localStorage.setItem("portalDB",JSON.stringify(data)); }
+
+/* ================= LOGIN ================= */
+
+let currentUser=null;
+
+function login(){
+let name=document.getElementById("loginName").value;
+let role=document.getElementById("loginRole").value;
+
+if(!name){ alert("Enter name"); return; }
+
+currentUser={name,role};
+localStorage.setItem("currentUser",JSON.stringify(currentUser));
+
+document.getElementById("loginPage").style.display="none";
+document.getElementById("dashboard").style.display="block";
+
+applyRoleAccess();
+loadAll();
+showSection("overview");
+}
+
+/* ================= ROLE ACCESS ================= */
+
+function applyRoleAccess(){
+
+let role=currentUser.role;
+
+document.getElementById("profileName").innerText=currentUser.name;
+document.getElementById("profileRole").innerText=role.toUpperCase();
+
+if(role==="student"){
+addMarksBtn.style.display="none";
+addAttendanceBtn.style.display="none";
+addEventBtn.style.display="none";
+addContentBtn.style.display="none";
+}
+
+if(role==="teacher"){
+}
+
+if(role==="admin"){
+}
+}
+
+/* ================= SECTION ================= */
+
+function showSection(id){
+document.querySelectorAll(".section").forEach(s=>s.style.display="none");
+document.getElementById(id).style.display="block";
+}
+
+/* ================= MODAL ================= */
+
+function openModal(id){
+document.getElementById(id).style.display="flex";
+}
+
+window.onclick=function(e){
+document.querySelectorAll(".modal").forEach(m=>{
+if(e.target===m) m.style.display="none";
+});
+};
+
+/* ================= MARKS ================= */
+
+function addMarks(){
+let data=db();
+data.marks.push({
+student:markStudent.value,
+subject:markSubject.value,
+score:Number(markScore.value),
+class:markClass.value,
+exam:markExam.value
+});
+save(data);
+marksModal.style.display="none";
+renderMarks();
+renderTeacherChart();
+renderAdminChart();
+}
+
+function renderMarks(){
+let data=db();
+marksTable.innerHTML="<tr><th>Student</th><th>Subject</th><th>Score</th></tr>";
+
+data.marks.forEach(m=>{
+if(currentUser.role==="student"){
+if(m.student===currentUser.name){
+marksTable.innerHTML+=`<tr><td>${m.student}</td><td>${m.subject}</td><td>${m.score}</td></tr>`;
+}
+}else{
+marksTable.innerHTML+=`<tr><td>${m.student}</td><td>${m.subject}</td><td>${m.score}</td></tr>`;
+}
+});
+}
+
+/* ================= ATTENDANCE ================= */
+
+function addAttendance(){
+let data=db();
+data.attendance.push({
+student:attendanceStudent.value,
+status:attendanceStatus.value
+});
+save(data);
+attendanceModal.style.display="none";
+renderAttendance();
+}
+
+function renderAttendance(){
+let data=db();
+attendanceTable.innerHTML="<tr><th>Student</th><th>Status</th></tr>";
+
+let total=0,present=0;
+
+data.attendance.forEach(a=>{
+if(currentUser.role==="student"){
+if(a.student===currentUser.name){
+attendanceTable.innerHTML+=`<tr><td>${a.student}</td><td>${a.status}</td></tr>`;
+total++;
+if(a.status==="Present") present++;
+}
+}else{
+attendanceTable.innerHTML+=`<tr><td>${a.student}</td><td>${a.status}</td></tr>`;
+}
+});
+
+if(currentUser.role==="student"){
+let percent= total? Math.round((present/total)*100):0;
+document.getElementById("attendancePercent").innerText=percent+"%";
+renderAttendanceChart(percent);
+}
+}
+
+/* ================= EVENTS ================= */
+
+function addEvent(){
+let data=db();
+data.events.push({title:eventTitle.value,date:eventDate.value});
+save(data);
+eventModal.style.display="none";
+renderEvents();
+}
+
+function renderEvents(){
+let data=db();
+eventsTable.innerHTML="<tr><th>Title</th><th>Date</th></tr>";
+data.events.forEach(e=>{
+eventsTable.innerHTML+=`<tr><td>${e.title}</td><td>${e.date}</td></tr>`;
+});
+}
+
+/* ================= CONTENT ================= */
+
+function addContent(){
+let data=db();
+data.content.push({title:contentTitle.value,link:contentLink.value});
+save(data);
+contentModal.style.display="none";
+renderContent();
+}
+
+function renderContent(){
+let data=db();
+contentTable.innerHTML="<tr><th>Title</th><th>Link</th></tr>";
+data.content.forEach(c=>{
+contentTable.innerHTML+=`<tr><td>${c.title}</td><td><a href="${c.link}" target="_blank" style="color:#38bdf8;">View</a></td></tr>`;
+});
+}
+
+function addClass(){
+let data=db();
+data.classes.push(className.value);
+save(data);
+classModal.style.display="none";
+renderClasses();
+}
+
+function renderClasses(){
+let data=db();
+classTable.innerHTML="<tr><th>Class Name</th></tr>";
+data.classes.forEach(c=>{
+classTable.innerHTML+=`<tr><td>${c}</td></tr>`;
+});
+}
+
+function addExam(){
+let data=db();
+data.exams.push(examName.value);
+save(data);
+examModal.style.display="none";
+renderExams();
+}
+
+function renderExams(){
+let data=db();
+examTable.innerHTML="<tr><th>Exam Name</th></tr>";
+data.exams.forEach(e=>{
+examTable.innerHTML+=`<tr><td>${e}</td></tr>`;
+});
+}
+
+/* ================= CHARTS ================= */
+
+let teacherChart,adminChart,attendanceChart;
+
+function renderTeacherChart(){
+if(currentUser.role!=="teacher") return;
+
+let data=db();
+let grouped={};
+
+data.marks.forEach(m=>{
+if(!grouped[m.subject]) grouped[m.subject]=[];
+grouped[m.subject].push(m.score);
+});
+
+let labels=Object.keys(grouped);
+let avg=labels.map(l=>{
+let arr=grouped[l];
+return arr.reduce((a,b)=>a+b,0)/arr.length;
+});
+
+if(teacherChart) teacherChart.destroy();
+
+teacherChart=new Chart(document.getElementById("teacherChart"),{
+type:"bar",
+data:{labels:labels,datasets:[{label:"Class Average",data:avg,backgroundColor:"#38bdf8"}]},
+options:{plugins:{legend:{labels:{color:"white"}}},
+scales:{x:{ticks:{color:"white"}},y:{ticks:{color:"white"}}}}
+});
+}
+
+function renderAdminChart(){
+if(currentUser.role!=="admin") return;
+
+let data=db();
+let labels=data.students;
+let counts=labels.map(name=>{
+return data.marks.filter(m=>m.student===name).length;
+});
+
+if(adminChart) adminChart.destroy();
+
+adminChart=new Chart(document.getElementById("adminChart"),{
+type:"bar",
+data:{labels:labels,datasets:[{label:"Marks Entries",data:counts,backgroundColor:"#38bdf8"}]},
+options:{plugins:{legend:{labels:{color:"white"}}},
+scales:{x:{ticks:{color:"white"}},y:{ticks:{color:"white"}}}}
+});
+}
+
+function renderAttendanceChart(percent){
+if(attendanceChart) attendanceChart.destroy();
+
+attendanceChart=new Chart(document.getElementById("attendanceChart"),{
+type:"doughnut",
+data:{labels:["Present","Absent"],
+datasets:[{data:[percent,100-percent],backgroundColor:["#38bdf8","#ef4444"]}]},
+options:{plugins:{legend:{labels:{color:"white"}}}}
+});
+}
+
+/* ================= LOAD ALL ================= */
+
+function loadAll(){
+renderMarks();
+renderAttendance();
+renderEvents();
+renderContent();
+renderTeacherChart();
+renderAdminChart();
+
+document.getElementById("totalStudents").innerText=db().students.length;
+document.getElementById("totalMarks").innerText=db().marks.length;
+}
+
+/* ================= LOGOUT ================= */
+
+function logout(){
+localStorage.removeItem("currentUser");
+location.reload();
+}
+
+window.onload=function(){
+let saved=localStorage.getItem("currentUser");
+if(saved){
+currentUser=JSON.parse(saved);
+loginPage.style.display="none";
+dashboard.style.display="block";
+applyRoleAccess();
+loadAll();
+}
+};
+
+</script>
+
+</body>
+</html>
