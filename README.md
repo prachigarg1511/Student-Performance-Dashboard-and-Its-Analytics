@@ -77,3 +77,43 @@ It is simple, responsive, and supports animations.
 ---
 
 ## 📂 Project Structure  
+/project-folder
+│── index.html
+│── style.css
+│── script.js
+
+---
+
+---
+
+## ▶️ How to Run  
+
+1. Download or clone the repository  
+2. Open the project folder  
+3. Run `index.html` in browser  
+
+---
+
+## 🎯 Use Cases  
+
+- Students analyzing their performance  
+- Teachers tracking progress  
+- Academic data visualization project  
+
+---
+
+## 🔮 Future Improvements  
+
+- Login system  
+- Database integration  
+- Report export (PDF/Excel)  
+- AI-based predictions  
+- Better mobile responsiveness  
+
+---
+
+## 📌 Conclusion  
+
+This project simplifies student data analysis using visualization.  
+
+It provides clear insights for better academic decisions.  
