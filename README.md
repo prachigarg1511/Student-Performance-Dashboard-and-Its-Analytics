@@ -1,15 +1,79 @@
-# Student Performance Dashboard & Analytics
+# 📊 Student Performance Dashboard & Analytics  
 
-This project is a web-based dashboard designed to analyze and visualize student performance data. It helps in tracking academic progress, identifying trends, and making data-driven decisions.
+A web-based dashboard for visualizing and analyzing student academic performance.  
 
-Features
-📊 Visual representation of student marks and performance
-📈 Analytics for trends and comparisons
-🔍 Easy filtering and data insights
-💻 User-friendly interface
-Tech Stack
-HTML, CSS, JavaScript
-(Add any libraries/tools you used, e.g., Chart.js)
-Purpose
+---
 
-To simplify student performance analysis and provide clear insights for better academic evaluation.
+## 🚀 Overview  
+
+The Student Performance Dashboard converts raw student data into meaningful insights.  
+
+It helps track progress, compare subject performance, and identify trends.  
+
+The project combines data visualization and basic analytics for better understanding.  
+
+---
+
+## ✨ Key Features  
+
+📊 Interactive charts for marks visualization  
+
+📈 Performance trend analysis  
+
+🔍 Subject-wise and student-wise filtering  
+
+🧮 Calculation of average, highest, and lowest scores  
+
+💡 Clean and responsive user interface  
+
+---
+
+## 📊 Analytics  
+
+Subject-wise comparison of marks  
+
+Overall performance evaluation  
+
+Trend analysis (improvement or decline)  
+
+Identification of strengths and weaknesses  
+
+---
+
+## 🛠️ Tech Stack  
+
+- HTML  
+- CSS  
+- JavaScript  
+- Chart.js  
+
+---
+
+## 📚 Chart.js  
+
+Chart.js is a lightweight JavaScript library used for creating charts.  
+
+It works with the HTML `<canvas>` element to render graphs.  
+
+It is simple, responsive, and supports animations.  
+
+---
+
+### Features of Chart.js  
+
+- Easy to use  
+- Supports multiple chart types  
+- Responsive design  
+- Provides tooltips and animations  
+
+---
+
+### Role in Project  
+
+- Displays student performance visually  
+- Helps in comparison and analysis  
+- Makes data easy to understand  
+
+---
+
+## 📂 Project Structure  
